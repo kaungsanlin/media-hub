@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Media &amp; App Hub</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; min-height: 100vh; padding: 20px; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    header { margin-bottom: 20px; }
+    header h1 { font-size: 1.6rem; margin-bottom: 6px; }
+    header p { color: #94a3b8; font-size: 0.92rem; }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .tab-btn {
+      background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
+      padding: 10px 16px; border-radius: 10px; cursor: pointer; font-weight: 600;
+    }
+    .tab-btn.active { background: #2563eb; color: #fff; border-color: #3b82f6; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: #1e293b; border: 1px solid #334155; border-radius: 12px;
+      overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .card img, .card video {
+      width: 100%; height: 180px; object-fit: cover; background: #090d16; display: block;
+    }
+    .file-box {
+      padding: 24px 16px; text-align: center; background: #0f172a;
+      border-bottom: 1px solid #334155; font-size: 1.4rem; font-weight: 700; color: #38bdf8;
+    }
+    .card-body { padding: 12px; }
+    .file-name { font-weight: 600; font-size: 0.92rem; margin-bottom: 6px; word-break: break-word; }
+    .file-meta { font-size: 0.78rem; color: #94a3b8; margin-bottom: 10px; }
+    .btn-dl {
+      display: block; text-align: center; width: 100%;
+      background: #0ea5e9; color: #fff; text-decoration: none;
+      padding: 9px 12px; border-radius: 8px; font-weight: 600; font-size: 0.86rem;
+    }
+    .empty, .loading { text-align: center; padding: 40px 16px; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Personal Media &amp; App Hub</h1>
+      <p>ဓာတ်ပုံ၊ ဗီဒီယို၊ App (.APK) နှင့် အခြားဖိုင်များကို အမျိုးအစားအလိုက် ခွဲပြပေးသည့် Static Web</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-cat="photo">ဓာတ်ပုံ (Photos)</button>
+      <button class="tab-btn" data-cat="video">ဗီဒီယို (Videos)</button>
+      <button class="tab-btn" data-cat="app">App (.APK)</button>
+      <button class="tab-btn" data-cat="other">အခြား (Others)</button>
+    </div>
+
+    <div id="content" class="loading">ဖတ်နေပါသည်...</div>
+  </div>
+
+  <script>
+    const contentEl = document.getElementById('content');
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    let allFiles = [];
+    let currentCat = 'photo';
+
+    function renderCategory(category) {
+      currentCat = category;
+      const items = allFiles.filter((f) => f.category === category);
+
+      if (items.length === 0) {
+        contentEl.className = 'empty';
+        contentEl.textContent = 'ဤအမျိုးအစားထဲတွင် ဖိုင်မရှိသေးပါ။';
+        return;
+      }
+
+      contentEl.className = 'grid';
+      contentEl.innerHTML = items.map((item) => {
+        let preview = '';
+        if (category === 'photo') {
+          preview = `<img src="${item.url}" alt="${item.name}" loading="lazy" />`;
+        } else if (category === 'video') {
+          preview = `<video src="${item.url}" controls preload="metadata"></video>`;
+        } else if (category === 'app') {
+          preview = `<div class="file-box">APK</div>`;
+        } else {
+          preview = `<div class="file-box">FILE</div>`;
+        }
+
+        return `
+          <div class="card">
+            ${preview}
+            <div class="card-body">
+              <div class="file-name">${item.name}</div>
+              <div class="file-meta">${item.size || ''}</div>
+              <a class="btn-dl" href="${item.url}" target="_blank" rel="noopener" download="${item.name}">
+                Download / Open
+              </a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function init() {
+      try {
+        const res = await fetch('./files.json?t=' + Date.now());
+        allFiles = await res.json();
+        renderCategory(currentCat);
+      } catch (err) {
+        contentEl.className = 'empty';
+        contentEl.textContent = 'files.json ကို ဖတ်၍မရပါ။ ဖိုင်ရှိမရှိ စစ်ဆေးပါ။';
+      }
+    }
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tabButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderCategory(btn.dataset.cat);
+      });
+    });
+
+    init();
+  </script>
+</body>
+</html>

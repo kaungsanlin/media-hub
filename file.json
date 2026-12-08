@@ -1,0 +1,30 @@
+[
+  {
+    "id": "1",
+    "name": "sample-photo.jpg",
+    "category": "photo",
+    "size": "1.2 MB",
+    "url": "https://example.com/sample-photo.jpg"
+  },
+  {
+    "id": "2",
+    "name": "big-video-35mb.mp4",
+    "category": "video",
+    "size": "35.0 MB",
+    "url": "https://example.com/big-video-35mb.mp4"
+  },
+  {
+    "id": "3",
+    "name": "my-app.apk",
+    "category": "app",
+    "size": "28.4 MB",
+    "url": "https://example.com/my-app.apk"
+  },
+  {
+    "id": "4",
+    "name": "notes.pdf",
+    "category": "other",
+    "size": "650 KB",
+    "url": "https://example.com/notes.pdf"
+  }
+]
